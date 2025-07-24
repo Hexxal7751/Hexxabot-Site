@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HexxaBot - Discord Gaming Bot</title>
+    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <style>
+        :root {
+            --bg-gradient-1: #0f0c29;
+            --bg-gradient-2: #302b63;
+            --bg-gradient-3: #24243e;
+            --card-bg: rgba(23, 25, 35, 0.85);
+            --accent: #00e5ff;
+            --accent-secondary: #a983ff;
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.75);
+            --success: #4ade80;
+            --border-light: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            font-family: 'Inter', 'Poppins', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3));
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        .backdrop-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            background-color: var(--accent);
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatUp var(--duration) var(--delay) linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20%, 80% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 2.5rem 3rem;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            margin: 3rem auto;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: block;
+            border: 3px solid var(--accent);
+            padding: 3px;
+            background-color: rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            animation: logoSpin 1.2s cubic-bezier(.23,1.01,.32,1) 0.3s both;
+        }
+        .logo:hover { transform: scale(1.12); }
+        @keyframes logoSpin {
+            0% { transform: scale(0.5) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        h1 {
+            font-size: 2.7rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .hero-content p {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            margin-bottom: 1.2rem;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.5s both;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, var(--accent), #3d5afe);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.8rem 1.8rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.25s cubic-bezier(.23,1.01,.32,1);
+            margin: 1rem auto 0 auto;
+            width: fit-content;
+            box-shadow: 0 4px 15px rgba(0,229,255,0.25);
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.7s both;
+        }
+        .btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 20px rgba(0,229,255,0.35);
+            background: linear-gradient(to right, var(--accent), #5e35b1);
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 2.5rem 0 1.5rem 0;
+            gap: 22px;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.1s both;
+        }
+        .feature-card {
+            background: linear-gradient(145deg, #1e1e1e, #252525);
+            border-radius: 10px;
+            padding: 22px 18px;
+            width: 220px;
+            text-align: left;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.18);
+            border: 1px solid #333;
+            opacity: 0;
+            animation: fadeInUp 0.8s cubic-bezier(.23,1.01,.32,1) both;
+            animation-delay: calc(1.2s + var(--i, 0) * 0.12s);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .feature-card:hover {
+            transform: translateY(-7px) scale(1.03);
+            box-shadow: 0 12px 24px rgba(0,229,255,0.13);
+            border-color: var(--accent);
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .feature-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        .feature-card p {
+            font-size: 0.97rem;
+            color: #b7eaff;
+        }
+        .legal-links {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.4s both;
+        }
+        .footer {
+            margin-top: 2.5rem;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            text-align: center;
+            opacity: 0.85;
+            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.6s both;
+        }
+        .footer span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        @media (max-width: 900px) {
+            .container { padding: 2rem 1.2rem; }
+            .features { flex-direction: column; align-items: center; }
+            .feature-card { width: 95%; max-width: 340px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="backdrop-particles" id="backdrop-particles-container"></div>
+    <script>
+        // Check if we're coming from TOS or privacy page (either via link or browser back button)
+        const urlParams = new URLSearchParams(window.location.search);
+        const referrer = document.referrer;
+        
+        // Check both URL parameters and referrer
+        if ((urlParams.has('from') && (urlParams.get('from') === 'tos' || urlParams.get('from') === 'privacy')) ||
+            (referrer && (referrer.includes('tos.html') || referrer.includes('privacy.html')))) {
+            document.body.classList.add('redirect');
+        }
+    </script>
+
+    <div class="container">
+        <div class="hero">
+            <div class="hero-content">
+                <img src="logo.jpg" alt="HexxaBot Logo" class="logo">
+                <h1>HexxaBot</h1>
+                <p>Your ultimate Discord companion for interactive games, competitive leaderboards, and endless fun with friends! Now featuring turn-based battles, memory match, and DM-based game invites.</p>
+                
+                <a href="https://discord.com/oauth2/authorize?client_id=1341385769692168243" class="btn">
+                    ➕ Add to Discord
+                </a>
+            </div>
+        </div>
+
+        <p>Elevate your Discord server with engaging mini-games, turn-based battles, and memory challenges. Track your stats, climb per-server leaderboards, and enjoy DM-based game invites and notifications. Your privacy and control are always respected.</p>
+
+        <div class="features">
+            <div class="feature-card" style="--i:0;">
+                <div class="feature-icon">✂️</div>
+                <div class="feature-title">Rock Paper Scissors</div>
+                <p>Challenge the bot to a classic game of RPS. Every match is recorded with detailed statistics and server-wide leaderboards.</p>
+            </div>
+            <div class="feature-card" style="--i:1;">
+                <div class="feature-icon">🔢</div>
+                <div class="feature-title">Guess Number</div>
+                <p>Test your intuition by guessing a number between 1-100. Track your accuracy and compete for the highest success rate.</p>
+            </div>
+            <div class="feature-card" style="--i:2;">
+                <div class="feature-icon">⭕</div>
+                <div class="feature-title">Tic Tac Toe</div>
+                <p>Challenge your friends to a strategic battle. Play against other server members with a sleek interface and stat tracking.</p>
+            </div>
+            <div class="feature-card" style="--i:3;">
+                <div class="feature-icon">⚔️</div>
+                <div class="feature-title">Battle</div>
+                <p>Engage in turn-based PvP or PvE battles with multiple game modes, unique abilities, and a live leaderboard. Invite friends or challenge the bot!</p>
+            </div>
+            <div class="feature-card" style="--i:4;">
+                <div class="feature-icon">🃏</div>
+                <div class="feature-title">Flip & Find</div>
+                <p>Test your memory in this card-matching game! Play solo or PvP, collect star cards, and compete for the best time and fewest turns.</p>
+            </div>
+        </div>
+
+        <div class="legal-links">
+            <a href="privacy.html" class="btn">🔐 Privacy Policy</a>
+            <a href="tos.html" class="btn">📜 Terms of Service</a>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 HexxaBot. All rights reserved.<br>
+            <span style="color:#00eaff;">Your stats, your privacy, your fun. Ongoing updates and new features added regularly!</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Subtle backdrop particle effect
+        const particlesContainer = document.getElementById('backdrop-particles-container');
+        const numParticles = 25;
+        for (let i = 0; i < numParticles; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = Math.random() * 3 + 1;
+            p.style.width = `${size}px`;
+            p.style.height = `${size}px`;
+            p.style.setProperty('--duration', `${Math.random() * 20 + 15}s`);
+            p.style.setProperty('--delay', `${Math.random() * 15}s`);
+            if (Math.random() > 0.5) {
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = Math.random() > 0.5 ? '-5px' : 'calc(100% + 5px)';
+            } else {
+                p.style.top = `${Math.random() * 100}%`;
+                p.style.left = Math.random() > 0.5 ? '-5px' : 'calc(100% + 5px)';
+            }
+            if (Math.random() > 0.7) {
+                p.style.backgroundColor = 'var(--accent-secondary)';
+            }
+            particlesContainer.appendChild(p);
+        }
+    </script>
+</body>
+</html>
