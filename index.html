@@ -5,289 +5,722 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HexxaBot - Discord Gaming Bot</title>
     <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-gradient-1: #0f0c29;
-            --bg-gradient-2: #302b63;
-            --bg-gradient-3: #24243e;
-            --card-bg: rgba(23, 25, 35, 0.85);
-            --accent: #00e5ff;
-            --accent-secondary: #a983ff;
-            --text: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.75);
-            --success: #4ade80;
-            --border-light: rgba(255, 255, 255, 0.1);
+            --primary-bg: #0a0a0f;
+            --secondary-bg: #1a1a2e;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-tertiary: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #b4b4c8;
+            --text-muted: #8b8ba3;
+            --card-bg: rgba(26, 26, 46, 0.8);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --shadow-primary: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 30px 60px rgba(0, 212, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            --gradient-secondary: linear-gradient(135deg, var(--accent-secondary), var(--accent-tertiary));
+            --gradient-bg: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0f 100%);
         }
-        body {
-            font-family: 'Inter', 'Poppins', Arial, sans-serif;
-            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3));
-            color: var(--text);
-            min-height: 100vh;
+        
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-bg);
+            background-image: var(--gradient-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg at 50% 50%, 
+                transparent 0deg, 
+                var(--accent-primary) 90deg, 
+                transparent 180deg, 
+                var(--accent-secondary) 270deg, 
+                transparent 360deg);
+            animation: rotate 20s linear infinite;
+            opacity: 0.1;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 1rem 0;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        
+        .nav-logo img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
             align-items: center;
             justify-content: center;
-            background-attachment: fixed;
-            overflow-x: hidden;
-        }
-        .backdrop-particles {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .particle {
-            position: absolute;
-            background-color: var(--accent);
-            border-radius: 50%;
-            opacity: 0;
-            animation: floatUp var(--duration) var(--delay) linear infinite;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
-            20%, 80% { opacity: 0.3; }
-            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
-        }
-        .container {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 18px;
-            padding: 2.5rem 3rem;
-            max-width: 700px;
-            width: 100%;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.35);
-            border: 1px solid var(--border-light);
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-            margin: 3rem auto;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.2s both;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .logo {
-            width: 100px; height: 100px;
-            border-radius: 50%;
-            margin: 0 auto 1.5rem;
-            display: block;
-            border: 3px solid var(--accent);
-            padding: 3px;
-            background-color: rgba(0,0,0,0.2);
-            transition: transform 0.3s ease;
-            animation: logoSpin 1.2s cubic-bezier(.23,1.01,.32,1) 0.3s both;
-        }
-        .logo:hover { transform: scale(1.12); }
-        @keyframes logoSpin {
-            0% { transform: scale(0.5) rotate(-180deg); opacity: 0; }
-            100% { transform: scale(1) rotate(0); opacity: 1; }
-        }
-        h1 {
-            font-size: 2.7rem;
-            font-weight: 700;
             text-align: center;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(to right, var(--accent), var(--accent-secondary));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -0.5px;
+            padding: 0 2rem;
+            position: relative;
         }
-        .hero-content p {
+        
+        .hero-content {
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .hero-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: block;
+            border: 4px solid transparent;
+            background: var(--gradient-primary);
+            padding: 4px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .hero-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--accent-primary);
+            line-height: 1.1;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
             color: var(--text-secondary);
-            font-size: 1.15rem;
-            margin-bottom: 1.2rem;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.5s both;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
         }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
         .btn {
-            display: inline-block;
-            background: linear-gradient(to right, var(--accent), #3d5afe);
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
             text-decoration: none;
             font-weight: 600;
-            padding: 0.8rem 1.8rem;
-            border-radius: 8px;
-            text-align: center;
-            transition: all 0.25s cubic-bezier(.23,1.01,.32,1);
-            margin: 1rem auto 0 auto;
-            width: fit-content;
-            box-shadow: 0 4px 15px rgba(0,229,255,0.25);
             font-size: 1.1rem;
+            transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0.7s both;
         }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-primary);
+        }
+        
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+        }
+        
         .btn:hover {
-            transform: translateY(-3px) scale(1.04);
-            box-shadow: 0 8px 20px rgba(0,229,255,0.35);
-            background: linear-gradient(to right, var(--accent), #5e35b1);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
         }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Features Section */
         .features {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin: 2.5rem 0 1.5rem 0;
-            gap: 22px;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.1s both;
+            padding: 8rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
         }
-        .feature-card {
-            background: linear-gradient(145deg, #1e1e1e, #252525);
-            border-radius: 10px;
-            padding: 22px 18px;
-            width: 220px;
-            text-align: left;
-            box-shadow: 0 8px 15px rgba(0,0,0,0.18);
-            border: 1px solid #333;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(.23,1.01,.32,1) both;
-            animation-delay: calc(1.2s + var(--i, 0) * 0.12s);
-            transition: transform 0.25s, box-shadow 0.25s;
-        }
-        .feature-card:hover {
-            transform: translateY(-7px) scale(1.03);
-            box-shadow: 0 12px 24px rgba(0,229,255,0.13);
-            border-color: var(--accent);
-        }
-        .feature-icon {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .feature-title {
-            font-weight: 600;
-            font-size: 1.2rem;
-            margin-bottom: 8px;
-            color: var(--accent);
-        }
-        .feature-card p {
-            font-size: 0.97rem;
-            color: #b7eaff;
-        }
-        .legal-links {
-            margin-top: 30px;
-            display: flex;
-            justify-content: center;
-            gap: 18px;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.4s both;
-        }
-        .footer {
-            margin-top: 2.5rem;
-            color: var(--text-secondary);
-            font-size: 0.98rem;
+        
+        .section-header {
             text-align: center;
-            opacity: 0.85;
-            animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 1.6s both;
+            margin-bottom: 4rem;
         }
-        .footer span {
-            color: var(--accent);
+        
+        .section-header h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--gradient-secondary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent-primary);
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        /* Version History */
+        .version-history {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            margin-bottom: 4rem;
+        }
+        
+        .version-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .current-version {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-primary);
+            border-radius: 15px;
+            padding: 1.5rem;
+            position: relative;
+            backdrop-filter: blur(15px);
+        }
+        
+        .version-badge {
+            position: absolute;
+            top: -10px;
+            left: 1.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .current-version h3 {
+            font-size: 1.5rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--accent-primary);
+        }
+        
+        .version-date {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .version-features {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .version-features li {
+            padding: 0.3rem 0;
+            color: var(--text-secondary);
+            position: relative;
+            padding-left: 1.2rem;
+            font-size: 0.9rem;
+        }
+        
+        .version-features li::before {
+            content: '✨';
+            position: absolute;
+            left: 0;
+            color: var(--accent-tertiary);
+            font-size: 0.8rem;
+        }
+        
+        .version-timeline {
+            position: relative;
+        }
+        
+        .version-timeline::before {
+            content: '';
+            position: absolute;
+            left: 1.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gradient-primary);
+        }
+        
+        .version-item {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .version-number {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-secondary);
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        .version-info {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            flex: 1;
+            backdrop-filter: blur(10px);
+        }
+        
+        .version-info h4 {
+            color: var(--accent-secondary);
+            margin-bottom: 0.3rem;
+            font-size: 1rem;
+        }
+        
+        .version-info p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--secondary-bg);
+            border-top: 1px solid var(--card-border);
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
             font-weight: 500;
+            transition: color 0.3s ease;
         }
-        @media (max-width: 900px) {
-            .container { padding: 2rem 1.2rem; }
-            .features { flex-direction: column; align-items: center; }
-            .feature-card { width: 95%; max-width: 340px; }
+        
+        .footer-links a:hover {
+            color: var(--accent-primary);
+        }
+        
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-muted);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero {
+                padding: 0 1rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .features {
+                padding: 4rem 1rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="backdrop-particles" id="backdrop-particles-container"></div>
-    <script>
-        // Check if we're coming from TOS or privacy page (either via link or browser back button)
-        const urlParams = new URLSearchParams(window.location.search);
-        const referrer = document.referrer;
-        
-        // Check both URL parameters and referrer
-        if ((urlParams.has('from') && (urlParams.get('from') === 'tos' || urlParams.get('from') === 'privacy')) ||
-            (referrer && (referrer.includes('tos.html') || referrer.includes('privacy.html')))) {
-            document.body.classList.add('redirect');
-        }
-    </script>
+    <div class="bg-animation"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <img src="logo.jpg" alt="HexxaBot Logo">
+                <span>HexxaBot</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="games.html">Games</a></li>
+                <li><a href="privacy.html">Privacy</a></li>
+                <li><a href="tos.html">Terms</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
 
-    <div class="container">
-        <div class="hero">
-            <div class="hero-content">
-                <img src="logo.jpg" alt="HexxaBot Logo" class="logo">
-                <h1>HexxaBot</h1>
-                <p>Your ultimate Discord companion for interactive games, competitive leaderboards, and endless fun with friends! Now featuring turn-based battles, memory match, and DM-based game invites.</p>
-                
-                <a href="https://discord.com/oauth2/authorize?client_id=1341385769692168243" class="btn">
-                    ➕ Add to Discord
+            <h1>HexxaBot</h1>
+            <p>Transform your Discord server into a gaming paradise with interactive mini-games, competitive leaderboards, and endless entertainment for your community.</p>
+            <div class="cta-buttons">
+                <a href="https://discord.com/oauth2/authorize?client_id=1341385769692168243" class="btn btn-primary">
+                    <span>🚀</span> Add to Discord
+                </a>
+                <a href="games.html" class="btn btn-secondary">
+                    <span>🎮</span> Explore Games
                 </a>
             </div>
         </div>
-
-        <p>Elevate your Discord server with engaging mini-games, turn-based battles, and memory challenges. Track your stats, climb per-server leaderboards, and enjoy DM-based game invites and notifications. Your privacy and control are always respected.</p>
-
-        <div class="features">
-            <div class="feature-card" style="--i:0;">
-                <div class="feature-icon">✂️</div>
-                <div class="feature-title">Rock Paper Scissors</div>
-                <p>Challenge the bot to a classic game of RPS. Every match is recorded with detailed statistics and server-wide leaderboards.</p>
+    </section>
+    
+    <!-- Features Section -->
+    <section class="features">
+        <div class="section-header">
+            <h2>Game Features</h2>
+            <p>Discover the amazing games and features that make HexxaBot the ultimate Discord gaming companion.</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <span class="feature-icon">✂️</span>
+                <h3>Rock Paper Scissors</h3>
+                <p>Challenge the bot to classic RPS matches with detailed statistics and server-wide leaderboards to track your victories.</p>
             </div>
-            <div class="feature-card" style="--i:1;">
-                <div class="feature-icon">🔢</div>
-                <div class="feature-title">Guess Number</div>
-                <p>Test your intuition by guessing a number between 1-100. Track your accuracy and compete for the highest success rate.</p>
+            
+            <div class="feature-card fade-in">
+                <span class="feature-icon">🔢</span>
+                <h3>Guess Number</h3>
+                <p>Test your intuition by guessing numbers between 1-100. Track your accuracy and compete for the highest success rate.</p>
             </div>
-            <div class="feature-card" style="--i:2;">
-                <div class="feature-icon">⭕</div>
-                <div class="feature-title">Tic Tac Toe</div>
-                <p>Challenge your friends to a strategic battle. Play against other server members with a sleek interface and stat tracking.</p>
+            
+            <div class="feature-card fade-in">
+                <span class="feature-icon">⭕</span>
+                <h3>Tic Tac Toe</h3>
+                <p>Strategic battles with friends using our sleek interface. Complete with stat tracking and competitive gameplay.</p>
             </div>
-            <div class="feature-card" style="--i:3;">
-                <div class="feature-icon">⚔️</div>
-                <div class="feature-title">Battle</div>
-                <p>Engage in turn-based PvP or PvE battles with multiple game modes, unique abilities, and a live leaderboard. Invite friends or challenge the bot!</p>
+            
+            <div class="feature-card fade-in">
+                <span class="feature-icon">⚔️</span>
+                <h3>Battle System</h3>
+                <p>Engage in turn-based PvP or PvE battles with unique abilities, multiple game modes, and live leaderboards.</p>
             </div>
-            <div class="feature-card" style="--i:4;">
-                <div class="feature-icon">🃏</div>
-                <div class="feature-title">Flip & Find</div>
-                <p>Test your memory in this card-matching game! Play solo or PvP, collect star cards, and compete for the best time and fewest turns.</p>
+            
+            <div class="feature-card fade-in">
+                <span class="feature-icon">🃏</span>
+                <h3>Flip & Find</h3>
+                <p>Memory-matching card game with solo and PvP modes. Collect star cards and compete for best times and fewest turns.</p>
+            </div>
+            
+            <div class="feature-card fade-in">
+                <span class="feature-icon">🎩</span>
+                <h3>Kidnapped Jack</h3>
+                <p>Exciting party card game inspired by Old Maid. Avoid the Jack card in this thrilling multiplayer experience.</p>
             </div>
         </div>
-
-        <div class="legal-links">
-            <a href="privacy.html" class="btn">🔐 Privacy Policy</a>
-            <a href="tos.html" class="btn">📜 Terms of Service</a>
+    </section>
+    
+    <!-- Version History Section -->
+    <section class="version-history">
+        <h2>Version History</h2>
+        <p class="section-description">Track the evolution of HexxaBot's features.</p>
+        
+        <div class="version-container">
+            <div class="current-version">
+                <div class="version-badge">Current</div>
+                <h3>Version 5</h3>
+                <div class="version-date">30 July 2025</div>
+                <ul class="version-features">
+                    <li>Site UI/UX overhaul</li>
+                    <li>Added Games Guide for new players. Use "<code>/help</code>" to view it.</li>
+                    <li>Enhanced game mechanics</li>
+                    <li>New game: Kidnapped Jack!</li>
+                </ul>
+            </div>
+            
+            <div class="version-timeline">
+                <div class="version-item">
+                    <div class="version-number">4</div>
+                    <div class="version-info">
+                        <h4>Version 4</h4>
+                        <h5>Game breaker!</h5>
+                        <p>Introduced Flip & Find!, Battle!, and many UI changes.</p>
+                        <p>Added a security feature.</p><br>
+                        <div class="version-date">5 July 2025</div>
+                    </div>
+                </div>
+                
+                <div class="version-item">
+                    <div class="version-number">3</div>
+                    <div class="version-info">
+                        <h4>Version 3</h4>
+                        <h5>More refined and public.</h5>
+                        <p>Introduced Tic Tac Toe! and the Bot official page!</p>
+                        <p>This was the first version of the bot to be officially verified by Discord.</p><br>
+                        <div class="version-date">11 May 2025</div>
+                    </div>
+                </div>
+                
+                <div class="version-item">
+                    <div class="version-number">2</div>
+                    <div class="version-info">
+                        <h4>Version 2</h4>
+                        <h5>Stable release.</h5>
+                        <p>New features and bug fixes.</p>
+                        <p>Introduced RPS and Guess Number!</p><br>
+                        <div class="version-date">22 March 2025</div>
+                    </div>
+                </div>
+                
+                <div class="version-item">
+                    <div class="version-number">1</div>
+                    <div class="version-info">
+                        <h4>Version 1</h4>
+                        <h5>Initial release. Humble beginnings.</h5>
+                        <p>Not the best bot, but it was a start.</p><br>
+                        <div class="version-date">18 February 2025</div>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div class="footer">
-            <p>&copy; 2025 HexxaBot. All rights reserved.<br>
-            <span style="color:#00eaff;">Your stats, your privacy, your fun. Ongoing updates and new features added regularly!</span></p>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="games.html">Game Guide</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="tos.html">Terms of Service</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 HexxaBot. All rights reserved.</p>
+                <p>Your stats, your privacy, your fun. Regular updates and new features!</p>
+            </div>
         </div>
-    </div>
-
-    <script>
-        // Subtle backdrop particle effect
-        const particlesContainer = document.getElementById('backdrop-particles-container');
-        const numParticles = 25;
-        for (let i = 0; i < numParticles; i++) {
-            const p = document.createElement('div');
-            p.classList.add('particle');
-            const size = Math.random() * 3 + 1;
-            p.style.width = `${size}px`;
-            p.style.height = `${size}px`;
-            p.style.setProperty('--duration', `${Math.random() * 20 + 15}s`);
-            p.style.setProperty('--delay', `${Math.random() * 15}s`);
-            if (Math.random() > 0.5) {
-                p.style.left = `${Math.random() * 100}%`;
-                p.style.top = Math.random() > 0.5 ? '-5px' : 'calc(100% + 5px)';
-            } else {
-                p.style.top = `${Math.random() * 100}%`;
-                p.style.left = Math.random() > 0.5 ? '-5px' : 'calc(100% + 5px)';
-            }
-            if (Math.random() > 0.7) {
-                p.style.backgroundColor = 'var(--accent-secondary)';
-            }
-            particlesContainer.appendChild(p);
-        }
-    </script>
+    </footer>
 </body>
 </html>
